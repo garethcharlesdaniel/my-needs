@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f86d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Needs">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Needs</title>
+<style>
+  :root{
+    --green:#5cc932;
+    --yellow:#f6cf2f;
+    --red:#ec4334;
+    --blue-1:#5db0f5;
+    --blue-2:#2475cf;
+    --blue-3:#16508f;
+    --ink:#16324f;
+    --muted:#4f6a86;
+    --focus:#ffbf47;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; overscroll-behavior:none}
+  body{
+    font-family: ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+    color:var(--ink);
+    min-height:100vh; min-height:100dvh;
+    background:
+      radial-gradient(circle at 18% 8%, rgba(255,255,255,.45), transparent 38%),
+      radial-gradient(circle at 88% 92%, rgba(130,235,255,.35), transparent 45%),
+      linear-gradient(165deg,#86d0ff 0%,#3a8fdc 50%,#164f8f 100%);
+    background-attachment:fixed;
+    display:flex; justify-content:center; align-items:flex-start;
+    padding: max(22px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select:none; user-select:none;
+  }
+
+  /* ---------- Panel ---------- */
+  .panel{
+    width:100%; max-width:520px;
+    background:linear-gradient(180deg,#fbfdff 0%,#e4eef8 100%);
+    border-radius:28px;
+    box-shadow:
+      0 0 0 3px rgba(255,255,255,.7),
+      0 20px 44px rgba(8,35,70,.45);
+    overflow:hidden;
+  }
+  .panel-head{
+    position:relative;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:18px 18px 16px 20px;
+    background:linear-gradient(180deg,var(--blue-1) 0%,var(--blue-2) 62%,var(--blue-3) 100%);
+    color:#fff;
+    border-bottom:3px solid rgba(255,255,255,.75);
+  }
+  .panel-head::before{ /* glossy sheen */
+    content:""; position:absolute; left:10px; right:10px; top:5px; height:45%;
+    border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));
+    pointer-events:none;
+  }
+  h1{
+    position:relative; margin:0;
+    font-size:1.75rem; font-weight:800; letter-spacing:.3px;
+    text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  .chip{
+    position:relative;
+    font:inherit; font-weight:800; font-size:.9rem;
+    color:var(--blue-3);
+    background:linear-gradient(180deg,#ffffff,#d9e9f8);
+    border:2px solid #fff; border-radius:999px;
+    padding:9px 15px; min-height:44px;
+    box-shadow:0 2px 0 rgba(0,0,0,.2);
+    cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{
+    color:#fff;
+    background:linear-gradient(180deg,#8ce35c,#3f9d1f);
+  }
+  .chip:focus-visible,.btn:focus-visible,.icon:focus-visible,.label-btn:focus-visible,.emoji:focus-visible,input:focus-visible{
+    outline:4px solid var(--focus); outline-offset:2px;
+  }
+
+  /* ---------- Needs list ---------- */
+  .needs{
+    list-style:none; margin:0;
+    padding:16px 14px 6px;
+    display:grid; gap:12px;
+  }
+  @media (min-width:720px){
+    .panel{max-width:780px}
+    .needs{grid-template-columns:1fr 1fr}
+  }
+  .need{
+    display:flex; align-items:center; gap:12px;
+    background:#fff;
+    border-radius:20px;
+    padding:10px 14px 12px 10px;
+    box-shadow:0 2px 6px rgba(22,50,79,.12), inset 0 -2px 0 rgba(22,50,79,.06);
+  }
+  .icon{
+    flex:none; position:relative;
+    width:54px; height:54px; border-radius:50%;
+    border:3px solid #fff;
+    background:radial-gradient(circle at 35% 28%,#ffffff 0%,#d4e7f8 70%,#b5d3ee 100%);
+    box-shadow:0 2px 6px rgba(22,50,79,.3);
+    font-size:27px; line-height:1;
+    display:grid; place-items:center;
+    padding:0; color:inherit; font-family:inherit;
+    cursor:default;
+  }
+  .meta{flex:1; min-width:0}
+  .label-btn{
+    display:block; max-width:100%;
+    margin:0 0 7px 2px; padding:0;
+    font:inherit; font-weight:800; font-size:1.02rem; color:var(--ink); text-align:left;
+    background:none; border:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    cursor:default;
+  }
+
+  /* Track + fill */
+  .track{
+    position:relative;
+    height:32px; border-radius:999px;
+    background:linear-gradient(180deg,#183252,#2b4d74);
+    box-shadow:0 0 0 3px #fff, 0 0 0 5px rgba(22,50,79,.18);
+    overflow:hidden;
+    touch-action:none;
+    -webkit-touch-callout:none;
+    cursor:pointer;
+    outline:none;
+  }
+  .track::after{ /* inner shadow on top of fill */
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    box-shadow:inset 0 3px 6px rgba(0,0,0,.4), inset 0 -1px 2px rgba(255,255,255,.15);
+    pointer-events:none;
+  }
+  .track:focus-visible{
+    box-shadow:0 0 0 3px #fff, 0 0 0 7px var(--focus);
+  }
+  .fill{
+    position:absolute; left:0; top:0; bottom:0;
+    width:50%;
+    border-radius:999px;
+    background-color:var(--green);
+    background-image:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.08) 48%,rgba(0,0,0,.16) 100%);
+    transition:background-color .3s ease, width .12s ease-out;
+  }
+  .fill::before{ /* gloss highlight */
+    content:""; position:absolute; left:8px; right:8px; top:4px; height:32%;
+    border-radius:999px;
+    background:rgba(255,255,255,.55);
+  }
+  .dragging .fill{transition:background-color .3s ease}
+  .level-mid  .fill{background-color:var(--yellow)}
+  .level-low  .fill{background-color:var(--red)}
+
+  .critical .fill{animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{ 50%{filter:brightness(1.35) saturate(1.2)} }
+  @media (prefers-reduced-motion:reduce){
+    .critical .fill{animation:none}
+    .fill{transition:none}
+  }
+
+  .hint{
+    margin:4px 0 0; padding:8px 20px 18px;
+    text-align:center; font-size:.9rem; font-weight:600; color:var(--muted);
+  }
+  .notice{
+    margin:10px 14px 18px; padding:12px 14px;
+    border-radius:16px; background:#fff3c4; border:2px solid #f2d36b;
+    font-weight:700; font-size:.95rem; text-align:center; color:#5a4300;
+  }
+  .ready .notice{display:none}
+  .notice code{display:block; margin-top:6px; font-size:.8rem; font-weight:600; word-break:break-word}
+  .hint{display:none}
+  .ready .hint{display:block}
+  .edit-bar{padding:0 14px 18px; text-align:center}
+  .edit-bar[hidden]{display:none}
+
+  /* Edit mode */
+  .editing .icon,.editing .label-btn{cursor:pointer}
+  .editing .icon::after{
+    content:"✎";
+    position:absolute; right:-6px; bottom:-6px;
+    width:24px; height:24px; border-radius:50%;
+    display:grid; place-items:center;
+    font-size:14px; font-weight:800; color:#fff;
+    background:linear-gradient(180deg,var(--blue-1),var(--blue-2));
+    border:2px solid #fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  .editing .label-btn{text-decoration:underline dashed rgba(36,117,207,.6); text-underline-offset:4px}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font:inherit; font-weight:800; font-size:1rem;
+    min-height:46px; padding:10px 20px;
+    border-radius:999px; border:2px solid #fff;
+    color:#fff;
+    background:linear-gradient(180deg,var(--blue-1),var(--blue-2));
+    box-shadow:0 2px 0 rgba(0,0,0,.2);
+    cursor:pointer;
+  }
+  .btn.ghost{color:var(--blue-3); background:linear-gradient(180deg,#fff,#dbe9f6)}
+  .btn.danger{background:linear-gradient(180deg,#ff8a7a,#c8382b)}
+
+  /* ---------- Edit sheet ---------- */
+  .backdrop{
+    position:fixed; inset:0; z-index:10;
+    background:rgba(8,30,60,.55);
+    display:flex; align-items:flex-end; justify-content:center;
+    padding:12px;
+  }
+  .backdrop[hidden]{display:none}
+  .sheet{
+    width:100%; max-width:480px;
+    max-height:calc(100dvh - 24px); overflow:auto;
+    background:linear-gradient(180deg,#fbfdff,#e4eef8);
+    border-radius:26px;
+    border:3px solid #fff;
+    box-shadow:0 18px 40px rgba(0,0,0,.4);
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    -webkit-user-select:text; user-select:text;
+  }
+  @media (min-height:640px){ .backdrop{align-items:center} }
+  .sheet h2{margin:0 0 14px; font-size:1.3rem; font-weight:800}
+  .field-label,.sheet label{display:block; font-weight:800; margin:0 0 6px}
+  .sheet input{
+    width:100%; font:inherit; font-size:1.05rem; /* ≥16px stops iOS zoom */
+    padding:12px 14px; margin:0 0 16px;
+    border:2px solid #b7cde4; border-radius:14px; background:#fff; color:var(--ink);
+  }
+  .emoji-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:8px;
+    margin:0 0 16px;
+  }
+  .emoji{
+    height:46px; font-size:24px; line-height:1;
+    border-radius:14px; border:2px solid transparent;
+    background:#fff; box-shadow:0 1px 3px rgba(22,50,79,.18);
+    cursor:pointer; padding:0;
+  }
+  .emoji[aria-checked="true"]{border-color:var(--blue-2); background:#dcecfb}
+  .sheet-actions{display:flex; gap:10px; justify-content:flex-end}
+
+  /* ---------- Fit the whole panel into the visible height (no scrolling) ---------- */
+  html,body{height:100%}
+  body{
+    height:100vh; height:100dvh; min-height:0;
+    align-items:center;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  .panel{
+    height:100%; max-height:820px;
+    display:flex; flex-direction:column;
+  }
+  .panel-head{padding:clamp(8px,1.6dvh,18px) 16px clamp(8px,1.5dvh,16px) 20px; flex:none}
+  h1{font-size:clamp(1.35rem,3.6dvh,1.75rem)}
+  .needs{
+    flex:1 1 auto; min-height:0;
+    grid-template-rows:repeat(6,minmax(0,1fr));
+    gap:clamp(5px,1.2dvh,12px);
+    padding:clamp(8px,1.6dvh,16px) 12px clamp(4px,.8dvh,8px);
+  }
+  @media (min-width:720px){ .needs{grid-template-rows:repeat(3,minmax(0,1fr))} }
+  .need{min-height:0; padding:clamp(4px,.9dvh,10px) 14px clamp(5px,1dvh,12px) 10px}
+  .icon{width:clamp(36px,6.8dvh,54px); height:clamp(36px,6.8dvh,54px); font-size:clamp(19px,3.4dvh,27px)}
+  .label-btn{font-size:clamp(.88rem,2.2dvh,1.02rem); margin-bottom:clamp(3px,.8dvh,7px)}
+  .track{height:clamp(20px,3.8dvh,32px)}
+  .fill::before{top:3px}
+  .hint{flex:none; margin:0; padding:2px 16px clamp(6px,1.4dvh,16px); font-size:clamp(.78rem,1.9dvh,.9rem)}
+  .notice{flex:none; margin:4px 12px 10px; padding:8px 12px; font-size:.85rem}
+  .edit-bar{flex:none; padding:0 12px clamp(8px,1.4dvh,16px)}
+  .edit-bar .btn{min-height:40px; padding:6px 18px}
+  .editing .icon::after{width:clamp(17px,2.8dvh,24px); height:clamp(17px,2.8dvh,24px); font-size:clamp(10px,1.7dvh,14px); right:-5px; bottom:-5px}
+
+  /* Very short screens (phone on its side): let it scroll rather than squash */
+  @media (max-height:430px){
+    body{height:auto; min-height:100dvh; overflow:auto; align-items:flex-start}
+    .panel{height:auto; max-height:none}
+    .needs{grid-template-rows:none}
+  }
+</style>
+<script>
+  // Runs first. If scripts work but something later fails, show the reason in the yellow box.
+  document.documentElement.className += " js";
+  window.onerror = function(msg, src, line){
+    var n = document.getElementById("noScript");
+    if (n) n.innerHTML = "Something went wrong loading the bars. Please send a screenshot of this to whoever shared it:<code></code>";
+    if (n) n.lastChild.textContent = String(msg) + " (line " + line + ")";
+  };
+</script>
+</head>
+<body>
+
+<main class="panel" id="panel">
+  <header class="panel-head">
+    <h1>My Needs</h1>
+    <button type="button" id="editBtn" class="chip" aria-pressed="false">Customise</button>
+  </header>
+
+  <!-- Static copy of the default bars, so they still show in previews that don't run scripts -->
+  <ul class="needs" id="needs" aria-label="Needs">
+    <li class="need"><span class="icon">🍽️</span><div class="meta"><span class="label-btn">Hunger</span><div class="track"><div class="fill" style="width:85%"></div></div></div></li>
+    <li class="need"><span class="icon">⚡</span><div class="meta"><span class="label-btn">Energy</span><div class="track"><div class="fill" style="width:70%"></div></div></div></li>
+    <li class="need level-mid"><span class="icon">🚽</span><div class="meta"><span class="label-btn">Bladder</span><div class="track"><div class="fill" style="width:55%"></div></div></div></li>
+    <li class="need"><span class="icon">🎉</span><div class="meta"><span class="label-btn">Fun</span><div class="track"><div class="fill" style="width:90%"></div></div></div></li>
+    <li class="need level-mid"><span class="icon">💬</span><div class="meta"><span class="label-btn">Social</span><div class="track"><div class="fill" style="width:45%"></div></div></div></li>
+    <li class="need level-low"><span class="icon">🛁</span><div class="meta"><span class="label-btn">Hygiene</span><div class="track"><div class="fill" style="width:25%"></div></div></div></li>
+  </ul>
+
+  <p class="notice" id="noScript">This is only a preview, so the bars can’t be moved here. Open the web link in your browser to use them.</p>
+
+  <div class="edit-bar" id="editBar" hidden>
+    <button type="button" class="btn danger" id="resetBtn">Reset to defaults</button>
+  </div>
+</main>
+
+<div class="backdrop" id="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Edit need</h2>
+
+    <label for="nameInput">Name</label>
+    <input id="nameInput" type="text" maxlength="20" autocomplete="off" enterkeyhint="done">
+
+    <p class="field-label" id="iconLabel">Icon</p>
+    <div class="emoji-grid" id="emojiGrid" role="radiogroup" aria-labelledby="iconLabel"></div>
+
+    <label for="customIcon">Or type your own emoji</label>
+    <input id="customIcon" type="text" maxlength="12" autocomplete="off" placeholder="e.g. 🦄">
+
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="cancelBtn">Cancel</button>
+      <button type="button" class="btn" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "needs-v1";
+  var DEFAULTS = [
+    { label:"Hunger",  icon:"🍽️", value:85 },
+    { label:"Energy",  icon:"⚡",  value:70 },
+    { label:"Bladder", icon:"🚽", value:55 },
+    { label:"Fun",     icon:"🎉", value:90 },
+    { label:"Social",  icon:"💬", value:45 },
+    { label:"Hygiene", icon:"🛁", value:25 }
+  ];
+  var EMOJI = ["🍽️","⚡","🚽","🎉","💬","🛁","😴","☕","💧","🧘","📚","🏃","🎵","🌿","❤️","🧠",
+               "🐶","💼","🎮","🍷","☀️","🛋️","🎨","📱","🧹","🍫","🚶","😂","🤗","🌙","🍕","✨"];
+
+  var needs = load();
+  var editing = false;
+  var editIndex = -1;
+  var chosenIcon = "";
+  var returnFocus = null;
+
+  document.documentElement.classList.add("js");
+  var list = document.getElementById("needs");
+  var panel = document.getElementById("panel");
+  var editBtn = document.getElementById("editBtn");
+  var editBar = document.getElementById("editBar");
+  var resetBtn = document.getElementById("resetBtn");
+  var backdrop = document.getElementById("backdrop");
+  var nameInput = document.getElementById("nameInput");
+  var customIcon = document.getElementById("customIcon");
+  var emojiGrid = document.getElementById("emojiGrid");
+
+  /* ---------- Storage ---------- */
+  function clone(a){ return JSON.parse(JSON.stringify(a)); }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (raw){
+        var data = JSON.parse(raw);
+        if (Array.isArray(data) && data.length === 6) return data;
+      }
+    }catch(e){}
+    return clone(DEFAULTS);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(needs)); }catch(e){}
+  }
+
+  /* ---------- Levels ---------- */
+  function band(v){ return v >= 60 ? "high" : v >= 30 ? "mid" : "low"; }
+  function bandWord(v){ return v >= 60 ? "full" : v >= 30 ? "getting low" : "low"; }
+
+  /* ---------- Render ---------- */
+  function render(){
+    list.innerHTML = "";
+    needs.forEach(function(n, i){
+      var li = document.createElement("li");
+      li.className = "need";
+
+      var icon = document.createElement("button");
+      icon.type = "button";
+      icon.className = "icon";
+      icon.textContent = n.icon;
+      icon.tabIndex = editing ? 0 : -1;
+      icon.setAttribute("aria-hidden", editing ? "false" : "true");
+      icon.setAttribute("aria-label", "Edit " + n.label);
+      icon.addEventListener("click", function(){ if (editing) openSheet(i, icon); });
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+
+      var labelBtn = document.createElement("button");
+      labelBtn.type = "button";
+      labelBtn.className = "label-btn";
+      labelBtn.textContent = n.label;
+      labelBtn.tabIndex = editing ? 0 : -1;
+      if (editing) labelBtn.setAttribute("aria-label", "Edit " + n.label);
+      labelBtn.addEventListener("click", function(){ if (editing) openSheet(i, labelBtn); });
+
+      var track = document.createElement("div");
+      track.className = "track";
+      track.tabIndex = 0;
+      track.setAttribute("role", "slider");
+      track.setAttribute("aria-label", n.label);
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+
+      var fill = document.createElement("div");
+      fill.className = "fill";
+      track.appendChild(fill);
+
+      meta.appendChild(labelBtn);
+      meta.appendChild(track);
+      li.appendChild(icon);
+      li.appendChild(meta);
+      list.appendChild(li);
+
+      paint(li, track, fill, n.value);
+      bindSlider(i, li, track, fill);
+    });
+  }
+
+  function paint(li, track, fill, v){
+    fill.style.width = v + "%";
+    var b = band(v);
+    li.classList.toggle("level-mid", b === "mid");
+    li.classList.toggle("level-low", b === "low");
+    li.classList.toggle("critical", v < 15);
+    track.setAttribute("aria-valuenow", String(v));
+    track.setAttribute("aria-valuetext", v + "%, " + bandWord(v));
+  }
+
+  /* ---------- Slider behaviour ---------- */
+  function bindSlider(i, li, track, fill){
+    var startX = 0, startY = 0, active = false, dragging = false, pid = null;
+
+    function valueAt(clientX){
+      var r = track.getBoundingClientRect();
+      var pct = (clientX - r.left) / r.width * 100;
+      return Math.round(Math.max(0, Math.min(100, pct)));
+    }
+    function set(v, persist){
+      var before = band(needs[i].value);
+      needs[i].value = v;
+      paint(li, track, fill, v);
+      if (band(v) !== before && navigator.vibrate){ try{ navigator.vibrate(10); }catch(e){} }
+      if (persist) save();
+    }
+
+    track.addEventListener("pointerdown", function(e){
+      if (e.button !== undefined && e.button !== 0) return;
+      active = true; dragging = false; pid = e.pointerId;
+      // The bar claims the touch straight away, so in-app browsers
+      // (WhatsApp, Gmail) don't read a slide as a "swipe to close/go back"
+      dragging = true;
+      li.classList.add("dragging");
+      try{ track.setPointerCapture(pid); }catch(err){}
+      set(valueAt(e.clientX), false);
+    });
+
+    track.addEventListener("pointermove", function(e){
+      if (!active || e.pointerId !== pid) return;
+      e.preventDefault();
+      set(valueAt(e.clientX), false);
+    });
+
+    // Block the browser's own handling of touches that start on a bar
+    function stopNative(e){ if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
+    track.addEventListener("touchstart", stopNative, {passive:false});
+    track.addEventListener("touchmove", stopNative, {passive:false});
+
+    function end(e, commit){
+      if (!active || e.pointerId !== pid) return;
+      if (commit) set(valueAt(e.clientX), true); // tap or end of slide
+      else if (dragging) save();
+      active = false; dragging = false; pid = null;
+      li.classList.remove("dragging");
+    }
+    track.addEventListener("pointerup", function(e){ end(e, true); });
+    track.addEventListener("pointercancel", function(e){ end(e, false); });
+
+    track.addEventListener("keydown", function(e){
+      var v = needs[i].value, nv = v;
+      switch (e.key){
+        case "ArrowRight": case "ArrowUp":   nv = v + 5;  break;
+        case "ArrowLeft":  case "ArrowDown": nv = v - 5;  break;
+        case "PageUp":   nv = v + 20; break;
+        case "PageDown": nv = v - 20; break;
+        case "Home": nv = 0;   break;
+        case "End":  nv = 100; break;
+        default: return;
+      }
+      e.preventDefault();
+      set(Math.max(0, Math.min(100, nv)), true);
+    });
+  }
+
+  /* ---------- Edit mode ---------- */
+  function setEditing(on){
+    editing = on;
+    panel.classList.toggle("editing", on);
+    editBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    editBtn.textContent = on ? "Done" : "Customise";
+    editBar.hidden = !on;
+    resetArmed(false);
+    render();
+  }
+  editBtn.addEventListener("click", function(){ setEditing(!editing); });
+
+  var resetTimer = null;
+  function resetArmed(on){
+    clearTimeout(resetTimer);
+    resetBtn.dataset.armed = on ? "1" : "";
+    resetBtn.textContent = on ? "Tap again to confirm" : "Reset to defaults";
+    if (on) resetTimer = setTimeout(function(){ resetArmed(false); }, 3000);
+  }
+  resetBtn.addEventListener("click", function(){
+    if (resetBtn.dataset.armed){
+      needs = clone(DEFAULTS);
+      save();
+      resetArmed(false);
+      render();
+    } else {
+      resetArmed(true);
+    }
+  });
+
+  /* ---------- Sheet ---------- */
+  EMOJI.forEach(function(em){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji";
+    b.textContent = em;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.setAttribute("aria-label", em);
+    b.addEventListener("click", function(){
+      chosenIcon = em;
+      customIcon.value = "";
+      markChosen();
+    });
+    emojiGrid.appendChild(b);
+  });
+
+  function markChosen(){
+    Array.prototype.forEach.call(emojiGrid.children, function(b){
+      b.setAttribute("aria-checked", b.textContent === chosenIcon ? "true" : "false");
+    });
+  }
+
+  function firstGrapheme(s){
+    s = (s || "").trim();
+    if (!s) return "";
+    try{
+      if (window.Intl && Intl.Segmenter){
+        var it = new Intl.Segmenter(undefined, {granularity:"grapheme"}).segment(s)[Symbol.iterator]();
+        var first = it.next();
+        if (!first.done) return first.value.segment;
+      }
+    }catch(e){}
+    return Array.from(s).slice(0, 2).join("");
+  }
+
+  customIcon.addEventListener("input", function(){
+    var g = firstGrapheme(customIcon.value);
+    if (g){ chosenIcon = g; markChosen(); }
+  });
+
+  function openSheet(i, from){
+    editIndex = i;
+    returnFocus = from;
+    nameInput.value = needs[i].label;
+    chosenIcon = needs[i].icon;
+    customIcon.value = EMOJI.indexOf(chosenIcon) === -1 ? chosenIcon : "";
+    markChosen();
+    backdrop.hidden = false;
+    setTimeout(function(){ nameInput.focus(); nameInput.select(); }, 30);
+  }
+  function closeSheet(){
+    backdrop.hidden = true;
+    editIndex = -1;
+    if (returnFocus && document.body.contains(returnFocus)) returnFocus.focus();
+  }
+  function saveSheet(){
+    if (editIndex < 0) return;
+    var name = nameInput.value.trim();
+    if (name) needs[editIndex].label = name;
+    if (chosenIcon) needs[editIndex].icon = chosenIcon;
+    var idx = editIndex;
+    save();
+    backdrop.hidden = true;
+    editIndex = -1;
+    render();
+    var target = list.children[idx] && list.children[idx].querySelector(".label-btn");
+    if (target) target.focus();
+  }
+
+  document.getElementById("cancelBtn").addEventListener("click", closeSheet);
+  document.getElementById("saveBtn").addEventListener("click", saveSheet);
+  nameInput.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); saveSheet(); } });
+  backdrop.addEventListener("click", function(e){ if (e.target === backdrop) closeSheet(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !backdrop.hidden) closeSheet();
+  });
+
+  render();
+  document.documentElement.classList.add("ready");
+})();
+</script>
+</body>
+</html>
